@@ -30,29 +30,29 @@ class UserFilmController extends Controller
         'user_id' => auth()->id(), // boleh null kalau guest
     ]);
     
+       $film = Film::with([
+    'ratings',
+    'actors',
+    'comments.user',
+])->findOrFail($film->id);
+
         $film->load('actors');
         return view('user.films.show', compact('film'));
         
     }
 
     /**
-     * Film favorit berdasarkan yang paling sering dibuka
-     * (global semua user digabung)
+     * Film favorit berdasarkan rating pengguna tertinggi
      */
     public function favorites()
     {
-        // Subquery: hitung jumlah view per film
-        $popular = FilmView::select('film_id', DB::raw('COUNT(*) as view_count'))
-            ->groupBy('film_id');
+        $favoriteFilms = Film::withAvg('ratings', 'rating')
+            ->withCount('ratings')
+            ->having('ratings_count', '>', 0)
+            ->orderByDesc('ratings_avg_rating')
+            ->orderBy('title')
+            ->get();
 
-        // Join ke tabel films lalu urutkan berdasarkan view terbanyak
-        $films = Film::joinSub($popular, 'popular', function ($join) {
-                $join->on('films.id', '=', 'popular.film_id');
-            })
-            ->orderByDesc('popular.view_count')
-            ->orderBy('films.title')
-            ->get(['films.*', 'popular.view_count']);
-
-        return view('user.films.favorites', compact('films'));
+        return view('user.films.favorites', compact('favoriteFilms'));
     }
 }

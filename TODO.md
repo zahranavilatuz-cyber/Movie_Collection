@@ -1,0 +1,8 @@
+- [x] Add star rating display in Film Favorite section of resources/views/user/home/home.blade.php
+  - [x] Insert a new div after the poster link and before the title link
+  - [x] Use Blade syntax to display stars based on $film->averageRating()
+  - [x] Show full stars (★) for integer part, half star (☆) if decimal >=0.5, empty (☆) for rest
+  - [x] Display the rating number next to the stars
+  - [x] Style with small amber text to match the section
+- [ ] Test the view to ensure ratings display correctly
+- [ ] Adjust styling if needed for better appearance

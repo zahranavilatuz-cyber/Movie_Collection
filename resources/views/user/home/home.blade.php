@@ -31,18 +31,33 @@
                             {{-- Poster --}}
                             <a href="{{ route('public.films.show', $film->id) }}" class="block">
                                 <div class="bg-slate-100 overflow-hidden rounded-xl shadow-sm group-hover:shadow-md transition-shadow duration-200">
-                                    <img 
-                                        src="{{ asset('storage/' . $film->poster) }}" 
+                                    <img
+                                        src="{{ asset('storage/' . $film->poster) }}"
                                         alt="{{ $film->title }}"
                                         class="w-full aspect-[2/3] object-cover group-hover:scale-[1.02] transition-transform duration-200"
                                     >
                                 </div>
                             </a>
 
+                            {{-- Rating --}}
+                            <div class="mt-2 text-amber-600 text-sm">
+                                @php
+                                    $rating = $film->averageRating();
+                                @endphp
+                                @for($i = 1; $i <= 5; $i++)
+                                    @if($i <= $rating)
+                                        ★
+                                    @else
+                                        ☆
+                                    @endif
+                                @endfor
+                                <span class="ml-1">({{ $rating }})</span>
+                            </div>
+
                             {{-- Judul --}}
                             <a href="{{ route('public.films.show', $film->id) }}"
                                class="mt-2 block text-amber-600 hover:text-amber-700 hover:underline text-base font-semibold leading-snug line-clamp-2">
-                                ⭐ {{ $film->title }}
+                                 {{ $film->title }}
                             </a>
 
                             {{-- Info --}}

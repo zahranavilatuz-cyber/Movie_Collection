@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Film extends Model
 {
-     use HasFactory;
+    use HasFactory;
 
     protected $fillable = [
         'title',
@@ -21,35 +21,6 @@ class Film extends Model
         'genre_id',
         'country_id'
     ];
-
-     public function getTrailerUrlAttribute()
-    {
-        if ($this->trailer) {
-            return Storage::url($this->trailer);
-        }
-        return null;
-    }
-
-     public function getTrailerPathAttribute()
-    {
-        if ($this->trailer) {
-            return storage_path('app/public/' . $this->trailer);
-        }
-        return null;
-    }
-
-    public function hasTrailerVideo()
-    {
-        return $this->trailer && Storage::disk('public')->exists($this->trailer);
-    }
-
-    public function getTrailerExtensionAttribute()
-    {
-        if ($this->trailer) {
-            return pathinfo($this->trailer, PATHINFO_EXTENSION);
-        }
-        return null;
-    }
 
     public function genre()
     {
@@ -64,6 +35,25 @@ class Film extends Model
     public function actors()
     {
         return $this->belongsToMany(\App\Models\Actor::class, 'actor_film', 'film_id', 'actor_id');
-        return $this->belongsToMany(Actor::class);
     }
+
+    public function ratings()
+   {
+        return $this->hasMany(Rating::class);
+   }
+
+    public function averageRating()
+   {
+        return round($this->ratings()->avg('rating'), 1);
+   }
+
+   public function comments()
+   {
+        return $this->hasMany(\App\Models\Comment::class);
+   }
+
+    
+
 }
+
+

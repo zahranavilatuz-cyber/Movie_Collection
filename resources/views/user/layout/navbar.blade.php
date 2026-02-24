@@ -61,6 +61,15 @@
           <span>Recent Discussions</span>
         </a>
 
+        {{-- Chat with Admin --}}
+        @auth
+        <a href="{{ route('user.chat') }}"
+           class="navlink {{ request()->routeIs('user.chat') ? 'is-active' : '' }}">
+          <i class="fas fa-headset"></i>
+          <span>Chat Admin</span>
+        </a>
+        @endauth
+
       </div>
 
       <div class="spacer"></div>
@@ -76,19 +85,47 @@
                placeholder="Find Asian Dramas, Movie">
       </form>
 
-      {{-- Auth buttons --}}
-      <div class="auth">
-        @guest
-          <a href="{{ route('login') }}" class="auth-link">Login</a>
-          <a href="{{ route('register') }}" class="auth-link auth-strong">Sign Up</a>
-        @endguest
+      {{-- Auth Section --}}
+<div class="auth">
+    @guest
+        <a href="{{ route('login') }}" class="auth-link">
+            Login
+        </a>
 
-        @auth
-          <form method="POST" action="{{ route('logout') }}" class="logout-form">
+        <a href="{{ route('register') }}" class="auth-link auth-strong">
+            Sign Up
+        </a>
+    @endguest
+
+      @auth
+@php
+    $initial = strtoupper(substr(auth()->user()->name_users ?? 'U', 0, 1));
+@endphp
+
+<div class="profile-dd">
+    <a href="javascript:void(0)" class="profile-btn">
+        <div class="profile-circle">
+            {{ $initial }}
+        </div>
+    </a>
+
+    <div class="profile-menu">
+
+        <a href="{{ route('user.profile') }}" class="profile-item">
+            <i class="fa-solid fa-user"></i> Profile
+        </a>
+
+        <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="auth-link auth-danger">Logout</button>
-          </form>
-        @endauth
+            <button type="submit" class="profile-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </form>
+
+    </div>
+</div>
+@endauth
+
       </div>
 
     </div>
@@ -98,9 +135,6 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
 
 <style>
-  /* =========================
-     NAVBAR LOOK (No JS)
-     ========================= */
 
   .topnav{
     background:#2F6FB2;
@@ -130,6 +164,8 @@
     display:flex;
     align-items:center;
     gap:16px;
+    position:relative;
+    z-index:2;
     min-height:64px; /* biar background always full */
   }
 
@@ -415,4 +451,88 @@
       margin-left:auto;
     }
   }
+
+  /* ===== PROFILE LOGOUT (TAMBAHAN) ===== */
+
+.profile-dd{
+  position:relative;
+   z-index:3;
+}
+
+.profile-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.profile-circle{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#ffffff;
+  color:#2F6FB2;
+  font-weight:800;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.profile-menu{
+  position:absolute;
+  right:0;
+  top:calc(100% + 10px);
+  background:#fff;
+  border-radius:12px;
+  padding:8px;
+  min-width:140px;
+  box-shadow:0 10px 25px rgba(0,0,0,.18);
+  display:none;
+  z-index:999;
+}
+
+.profile-item{
+  display:block;
+  padding:10px;
+  text-decoration:none;
+  font-weight:700;
+  color:#111827;
+  border-radius:8px;
+}
+
+.profile-item:hover{
+  background:#f3f4f6;
+}
+
+
+.profile-dd:hover .profile-menu{
+  display:block;
+}
+
+.profile-logout{
+  width:100%;
+  border:none;
+  background:none;
+  padding:10px;
+  font-weight:700;
+  color:#dc2626;
+  cursor:pointer;
+  border-radius:8px;
+}
+
+.profile-logout:hover{
+  background:#fef2f2;
+}
+
+.profile-dd::after{
+  content:"";
+  position:absolute;
+  top:100%;
+  left:0;
+  width:100%;
+  height:12px;
+}
+
+
 </style>

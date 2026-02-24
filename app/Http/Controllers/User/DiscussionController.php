@@ -11,6 +11,7 @@ class DiscussionController extends Controller
     public function index()
     {
         $messages = Message::with('user')
+            ->where('type', 'discussion')
             ->orderBy('created_at', 'desc')
             ->take(50)
             ->get()
@@ -29,6 +30,8 @@ class DiscussionController extends Controller
         Message::create([
             'user_id' => auth()->id(),
             'body' => $data['body'],
+            'sender_type' => 'user', // Mark as discussion
+            'type' => 'discussion',
         ]);
 
         return back();
@@ -40,6 +43,7 @@ class DiscussionController extends Controller
         $afterId = (int) $request->query('after_id', 0);
 
         $messages = Message::with('user')
+            ->where('type', 'discussion')
             ->where('id', '>', $afterId)
             ->orderBy('id')
             ->take(50)
